@@ -1,0 +1,33 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Xcode
+*.xcuserstate
+xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Node / web
+node_modules/
+.env
+.env.local
+dist/
+.next/
+
+# Supabase
+supabase/.branches
+supabase/.temp
+
+# Secrets
+*.p8
+*.pem
+AuthKey_*.p8
