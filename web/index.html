@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Roadrag3r</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0A0A0C;
+      --s1:       #131316;
+      --s2:       #1C1C21;
+      --border:   rgba(255,255,255,0.07);
+      --rage:     #FF4500;
+      --ev:       #00D4FF;
+      --text:     #F0F0F2;
+      --dim:      #8888A0;
+      --st:       env(safe-area-inset-top, 44px);
+      --sb:       env(safe-area-inset-bottom, 34px);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+      height: 100dvh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.35;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .screen.off { opacity: 0; pointer-events: none; transform: translateY(16px); }
+
+    /* ── SPLASH ── */
+    #splash {
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      background: radial-gradient(ellipse 60% 50% at 50% 60%, rgba(255,69,0,0.12) 0%, transparent 70%), var(--bg);
+    }
+
+    .logo {
+      width: 88px; height: 88px;
+      border-radius: 22px;
+      background: var(--rage);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 40px;
+      box-shadow: 0 0 80px rgba(255,69,0,0.35), 0 0 20px rgba(255,69,0,0.2);
+    }
+
+    .app-title { font-size: 34px; font-weight: 800; letter-spacing: -0.8px; }
+    .app-title em { color: var(--rage); font-style: normal; }
+
+    .tagline { color: var(--dim); font-size: 15px; text-align: center; line-height: 1.6; }
+
+    .btn-start {
+      background: var(--rage);
+      color: #fff;
+      border: none;
+      padding: 16px 52px;
+      border-radius: 100px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: -0.2px;
+      box-shadow: 0 10px 36px rgba(255,69,0,0.28);
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .btn-start:active { transform: scale(0.96); box-shadow: 0 4px 16px rgba(255,69,0,0.2); }
+
+    /* ── APP SHELL ── */
+    .hdr {
+      padding: calc(var(--st) + 10px) 18px 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .hdr-title { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+    .range-pill {
+      background: var(--s2);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 4px 12px;
+      font-size: 12px; font-weight: 500; color: var(--dim);
+    }
+    .range-pill b { color: var(--ev); font-weight: 700; }
+
+    .content { flex: 1; overflow: hidden; position: relative; }
+
+    .panel {
+      position: absolute; inset: 0;
+      display: none; flex-direction: column;
+    }
+    .panel.on { display: flex; }
+
+    /* ── RADAR ── */
+    #cvs { width: 100%; height: 100%; display: block; }
+
+    .honk {
+      position: absolute; bottom: 20px; right: 20px;
+      width: 58px; height: 58px;
+      border-radius: 50%;
+      background: var(--rage);
+      border: none; color: #fff; font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 4px 24px rgba(255,69,0,0.4);
+      transition: transform 0.1s, box-shadow 0.1s;
+      z-index: 10;
+    }
+    .honk:active { transform: scale(0.9); box-shadow: 0 2px 12px rgba(255,69,0,0.3); }
+
+    /* ── NEARBY ── */
+    .sec-hdr {
+      padding: 10px 16px 6px;
+      font-size: 11px; font-weight: 600; color: var(--dim);
+      letter-spacing: 0.6px; text-transform: uppercase;
+    }
+    .nearby-list { flex: 1; overflow-y: auto; padding: 8px 12px; display: flex; flex-direction: column; gap: 8px; }
+
+    .car-row {
+      background: var(--s1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex; align-items: center; gap: 12px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .car-row:active { background: var(--s2); }
+
+    .car-icon {
+      width: 44px; height: 44px;
+      background: var(--s2); border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; flex-shrink: 0;
+    }
+    .car-name { font-size: 14px; font-weight: 600; }
+    .car-meta { font-size: 12px; color: var(--dim); margin-top: 2px; }
+    .verified { color: var(--ev); font-size: 11px; }
+    .unread {
+      background: var(--rage); color: #fff;
+      border-radius: 100px; padding: 2px 8px;
+      font-size: 11px; font-weight: 700;
+      margin-left: auto;
+    }
+
+    /* ── CHAT ── */
+    .chat-hdr {
+      padding: 10px 16px;
+      background: var(--s1);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .chat-icon {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--s2); font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .chat-label { font-size: 14px; font-weight: 600; }
+    .chat-sub { font-size: 11px; color: var(--dim); }
+
+    .msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+
+    .msg { max-width: 78%; }
+    .bubble {
+      padding: 9px 13px;
+      border-radius: 17px;
+      font-size: 14px; line-height: 1.45;
+    }
+    .msg.in  .bubble { background: var(--s2); border-bottom-left-radius: 4px; }
+    .msg.out .bubble { background: var(--rage); border-bottom-right-radius: 4px; align-self: flex-end; }
+    .msg.in  { align-self: flex-start; }
+    .msg.out { align-self: flex-end; }
+    .sender { font-size: 10px; color: var(--dim); margin-bottom: 2px; }
+    .ts { font-size: 10px; color: var(--dim); margin-top: 2px; }
+    .msg.out .ts { text-align: right; }
+
+    .input-bar {
+      padding: 8px 14px calc(8px + var(--sb));
+      background: var(--s1);
+      border-top: 1px solid var(--border);
+      display: flex; gap: 8px; align-items: center;
+    }
+    .msg-input {
+      flex: 1;
+      background: var(--s2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 10px 15px;
+      color: var(--text); font-size: 15px; font-family: inherit;
+      outline: none;
+    }
+    .msg-input::placeholder { color: var(--dim); }
+    .send {
+      width: 36px; height: 36px;
+      border-radius: 50%; background: var(--rage);
+      border: none; color: #fff; font-size: 17px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: transform 0.1s;
+      flex-shrink: 0;
+    }
+    .send:active { transform: scale(0.88); }
+
+    /* ── PROFILE ── */
+    .profile-body { flex: 1; overflow-y: auto; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; }
+
+    .p-card {
+      background: var(--s1); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px;
+    }
+    .p-car-row { display: flex; align-items: center; gap: 14px; }
+    .p-avatar { font-size: 46px; }
+    .p-name { font-size: 18px; font-weight: 700; }
+    .p-sub { font-size: 13px; color: var(--ev); margin-top: 3px; }
+
+    .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .stat { background: var(--s1); border: 1px solid var(--border); border-radius: 13px; padding: 13px; text-align: center; }
+    .stat-n { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--rage); }
+    .stat-l { font-size: 11px; color: var(--dim); margin-top: 2px; }
+
+    .report-title { font-size: 11px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px; }
+    .report-row { display: flex; justify-content: space-between; font-size: 14px; padding: 5px 0; border-bottom: 1px solid var(--border); }
+    .report-row:last-child { border-bottom: none; padding-top: 8px; font-weight: 700; }
+    .report-row .v { color: var(--rage); font-variant-numeric: tabular-nums; }
+
+    /* ── TAB BAR ── */
+    .tabs {
+      display: flex; background: var(--s1);
+      border-top: 1px solid var(--border);
+      padding-bottom: var(--sb);
+      flex-shrink: 0;
+    }
+    .tab {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      padding: 10px 0 7px; gap: 3px;
+      cursor: pointer; border: none; background: none;
+      color: var(--dim); font-size: 10px; font-weight: 500;
+      transition: color 0.12s;
+    }
+    .tab.on { color: var(--rage); }
+    .tab-ic { font-size: 22px; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      top: calc(var(--st) + 62px);
+      left: 50%; transform: translateX(-50%) translateY(-12px);
+      background: var(--s2); border: 1px solid var(--border);
+      border-radius: 100px; padding: 9px 18px;
+      font-size: 13px; font-weight: 500;
+      opacity: 0; transition: opacity 0.2s, transform 0.2s;
+      z-index: 8888; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── HONK RING ── */
+    @keyframes ring-out {
+      from { opacity: 0.8; transform: scale(0); }
+      to   { opacity: 0;   transform: scale(5); }
+    }
+    .ring {
+      position: fixed; border-radius: 50%;
+      border: 2px solid var(--rage);
+      pointer-events: none; z-index: 7777;
+      animation: ring-out 0.65s ease-out forwards;
+    }
+  </style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="screen" id="splash">
+  <div class="logo">⚡</div>
+  <div class="app-title">Roadrag<em>3</em>r</div>
+  <div class="tagline">Proximity chat for EV drivers.<br>Road rage with receipts.</div>
+  <button class="btn-start" onclick="launch()">Start driving</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- APP -->
+<div class="screen off" id="app">
+
+  <div class="hdr">
+    <div class="hdr-title" id="htitle">Radar</div>
+    <div class="range-pill"><b id="range-val">100m</b> range</div>
+  </div>
+
+  <div class="content">
+
+    <!-- RADAR -->
+    <div class="panel on" id="p-radar">
+      <canvas id="cvs"></canvas>
+      <button class="honk" onclick="honkBomb(event)" title="Honk bomb">📣</button>
+    </div>
+
+    <!-- NEARBY -->
+    <div class="panel" id="p-nearby">
+      <div class="sec-hdr">Nearby · <span id="nc">6</span> cars</div>
+      <div class="nearby-list" id="nlist"></div>
+    </div>
+
+    <!-- CHANNEL -->
+    <div class="panel" id="p-chat">
+      <div class="chat-hdr">
+        <div class="chat-icon">📡</div>
+        <div>
+          <div class="chat-label">Public Channel</div>
+          <div class="chat-sub" id="ch-sub">6 cars within range</div>
+        </div>
+      </div>
+      <div class="msgs" id="msgs"></div>
+      <div class="input-bar">
+        <input class="msg-input" id="inp" placeholder="Say something…" maxlength="200" onkeydown="if(event.key==='Enter')send()">
+        <button class="send" onclick="send()">↑</button>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="panel" id="p-profile">
+      <div class="profile-body">
+        <div class="p-card">
+          <div class="p-car-row">
+            <div class="p-avatar">🚗</div>
+            <div>
+              <div class="p-name">Model 3 Long Range</div>
+              <div class="p-sub">⚡ Verified Tesla · SF Bay Area</div>
+            </div>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="stat-n">14</div><div class="stat-l">Chats</div></div>
+          <div class="stat"><div class="stat-n">3</div><div class="stat-l">Curses</div></div>
+          <div class="stat"><div class="stat-n">$3</div><div class="stat-l">Donated</div></div>
+        </div>
+        <div class="p-card">
+          <div class="report-title">June Rage Report</div>
+          <div class="report-row"><span>Honk bombs fired</span><span class="v">7</span></div>
+          <div class="report-row"><span>Curses sent</span><span class="v">3</span></div>
+          <div class="report-row"><span>Cars chatted</span><span class="v">14</span></div>
+          <div class="report-row"><span>Donated to EV infrastructure</span><span class="v">$3.00</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="tabs">
+    <button class="tab on"  onclick="tab('radar',   this)"><span class="tab-ic">📡</span>Radar</button>
+    <button class="tab"     onclick="tab('nearby',  this)"><span class="tab-ic">🚗</span>Nearby</button>
+    <button class="tab"     onclick="tab('chat',    this)"><span class="tab-ic">💬</span>Channel</button>
+    <button class="tab"     onclick="tab('profile', this)"><span class="tab-ic">⚡</span>Profile</button>
+  </div>
+
+</div>
+
+<script>
+// ── DATA ──
+const CARS = [
+  { id:1, name:'Model S Plaid',  emoji:'🏎️', dist:0.08, color:'#FF4500', a:0.3,  v:0.002,  verified:true  },
+  { id:2, name:'Rivian R1T',     emoji:'🛻', dist:0.22, color:'#00D4FF', a:1.1,  v:0.0015, verified:false },
+  { id:3, name:'Bolt EUV',       emoji:'🚗', dist:0.31, color:'#FFB800', a:2.4,  v:0.003,  verified:false },
+  { id:4, name:'Mach-E GT',      emoji:'🐎', dist:0.17, color:'#A855F7', a:3.9,  v:0.0025, verified:false },
+  { id:5, name:'Model 3 RWD',    emoji:'🚘', dist:0.44, color:'#22C55E', a:4.7,  v:0.002,  verified:true  },
+  { id:6, name:'ID.4 Pro',       emoji:'🚙', dist:0.55, color:'#F97316', a:5.5,  v:0.0018, verified:false },
+];
+
+const SEED = [
+  { from:'Model S Plaid', text:'who just cut me off on 101 🤬',        out:false, ts:'9:41 AM' },
+  { from:'Rivian R1T',    text:"lmaooo wasn't me I swear",              out:false, ts:'9:41 AM' },
+  { from:'You',           text:'same energy every morning',             out:true,  ts:'9:42 AM' },
+  { from:'Mach-E GT',     text:'anyone else see that Prius run the light', out:false, ts:'9:43 AM' },
+];
+
+const REPLIES = ['lmaoooo','real talk 💀','who is driving the Prius???','I saw that','happens every day','bro same 😭','💀💀💀','facts','ngl that one hurt'];
+const CURSES  = ['damn','hell','crap','shit','fuck','ass','bitch','wtf'];
+
+let msgs = [...SEED];
+let raf, currentTab = 'radar';
+
+// ── LAUNCH ──
+function launch() {
+  document.getElementById('splash').classList.add('off');
+  document.getElementById('app').classList.remove('off');
+  buildNearby();
+  renderMsgs();
+  initRadar();
+}
+
+// ── TABS ──
+function tab(name, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.getElementById('p-' + name).classList.add('on');
+  el.classList.add('on');
+  currentTab = name;
+  const titles = { radar:'Radar', nearby:'Nearby', chat:'Channel', profile:'Profile' };
+  document.getElementById('htitle').textContent = titles[name];
+  if (name === 'radar') initRadar(); else cancelAnimationFrame(raf);
+}
+
+// ── RADAR ──
+function initRadar() {
+  const cvs = document.getElementById('cvs');
+  const panel = document.getElementById('p-radar');
+  cvs.width  = panel.offsetWidth;
+  cvs.height = panel.offsetHeight;
+  cancelAnimationFrame(raf);
+  drawRadar();
+}
+
+function drawRadar() {
+  if (currentTab !== 'radar') return;
+  const cvs = document.getElementById('cvs');
+  const ctx = cvs.getContext('2d');
+  const W = cvs.width, H = cvs.height;
+  const cx = W / 2, cy = H / 2;
+  const R = Math.min(W, H) * 0.42;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // bg gradient
+  const bgG = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.3);
+  bgG.addColorStop(0, '#141418'); bgG.addColorStop(1, '#0A0A0C');
+  ctx.fillStyle = bgG; ctx.fillRect(0, 0, W, H);
+
+  // rings
+  [0.33, 0.66, 1].forEach((f, i) => {
+    ctx.beginPath(); ctx.arc(cx, cy, R * f, 0, Math.PI*2);
+    ctx.strokeStyle = `rgba(255,255,255,${0.04 + i*0.02})`; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.13)'; ctx.font = '10px system-ui';
+    ctx.fillText(['33m','66m','100m'][i], cx + R*f + 4, cy - 4);
+  });
+
+  // crosshairs
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cx-R,cy); ctx.lineTo(cx+R,cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx,cy-R); ctx.lineTo(cx,cy+R); ctx.stroke();
+
+  // sweep
+  const sweep = (Date.now() / 1000 * 1.2) % (Math.PI*2);
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(sweep);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0, 0, R, -0.35, 0);
+  ctx.fillStyle = 'rgba(255,69,0,0.07)'; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(R, 0);
+  ctx.strokeStyle = 'rgba(255,69,0,0.45)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.restore();
+
+  // cars
+  CARS.forEach(c => {
+    c.a += c.v;
+    const r = (c.dist / 0.6) * R;
+    const x = cx + r * Math.cos(c.a);
+    const y = cy + r * Math.sin(c.a);
+
+    // glow
+    const g = ctx.createRadialGradient(x, y, 0, x, y, 18);
+    g.addColorStop(0, c.color + '44'); g.addColorStop(1, c.color + '00');
+    ctx.fillStyle = g; ctx.fillRect(x-18, y-18, 36, 36);
+
+    // dot
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI*2);
+    ctx.fillStyle = c.color; ctx.fill();
+
+    // label
+    const d = c.dist < 0.1 ? `${Math.round(c.dist*5280)}ft` : `${c.dist.toFixed(2)}mi`;
+    ctx.fillStyle = 'rgba(240,240,242,0.65)'; ctx.font = '10px system-ui';
+    ctx.fillText(c.emoji + ' ' + d, x+9, y-3);
+    if (c.verified) { ctx.fillStyle = '#00D4FF'; ctx.fillText('⚡', x+9, y+10); }
+  });
+
+  // YOU
+  const yg = ctx.createRadialGradient(cx, cy, 0, cx, cy, 22);
+  yg.addColorStop(0, 'rgba(0,212,255,0.25)'); yg.addColorStop(1, 'rgba(0,212,255,0)');
+  ctx.fillStyle = yg; ctx.fillRect(cx-22, cy-22, 44, 44);
+  ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI*2); ctx.fillStyle = '#00D4FF'; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI*2); ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.fillStyle = 'rgba(0,212,255,0.85)'; ctx.font = '600 11px system-ui';
+  ctx.fillText('YOU', cx+9, cy+4);
+
+  raf = requestAnimationFrame(drawRadar);
+}
+
+// ── NEARBY ──
+function buildNearby() {
+  const list = document.getElementById('nlist');
+  [...CARS].sort((a,b) => a.dist - b.dist).forEach((c, i) => {
+    const d = c.dist < 0.1 ? `${Math.round(c.dist*5280)}ft away` : `${c.dist.toFixed(2)} mi away`;
+    const el = document.createElement('div');
+    el.className = 'car-row';
+    el.innerHTML = `
+      <div class="car-icon">${c.emoji}</div>
+      <div style="flex:1">
+        <div class="car-name">${c.name}${c.verified ? ' <span class="verified">⚡ verified</span>' : ''}</div>
+        <div class="car-meta">${d}</div>
+      </div>
+      ${i===0 ? '<div class="unread">1</div>' : ''}
+    `;
+    el.onclick = () => toast('DMs coming in v1 👀');
+    list.appendChild(el);
+  });
+}
+
+// ── CHAT ──
+function renderMsgs() {
+  const box = document.getElementById('msgs');
+  box.innerHTML = '';
+  msgs.forEach(m => {
+    const wrap = document.createElement('div');
+    wrap.className = 'msg ' + (m.out ? 'out' : 'in');
+    wrap.innerHTML = `
+      ${!m.out ? `<div class="sender">${m.from}</div>` : ''}
+      <div class="bubble">${m.text}</div>
+      <div class="ts">${m.ts}</div>
+    `;
+    box.appendChild(wrap);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+function send() {
+  const inp = document.getElementById('inp');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  const hasCurse = CURSES.some(w => txt.toLowerCase().includes(w));
+  const ts = new Date().toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+  msgs.push({ from:'You', text:txt, out:true, ts });
+  inp.value = '';
+  renderMsgs();
+  if (hasCurse) setTimeout(() => toast('💸 $1 to EV infrastructure. Worth it.'), 350);
+  if (Math.random() > 0.35) {
+    const delay = 700 + Math.random() * 1100;
+    setTimeout(() => {
+      const c = CARS[Math.floor(Math.random() * CARS.length)];
+      msgs.push({ from:c.name, text:REPLIES[Math.floor(Math.random()*REPLIES.length)], out:false,
+        ts: new Date().toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}) });
+      renderMsgs();
+    }, delay);
+  }
+}
+
+// ── HONK ──
+function honkBomb(e) {
+  const r = e.currentTarget.getBoundingClientRect();
+  const cx = r.left + r.width/2, cy = r.top + r.height/2;
+  for (let i = 0; i < 3; i++) {
+    setTimeout(() => {
+      const ring = document.createElement('div');
+      ring.className = 'ring';
+      const s = 58;
+      Object.assign(ring.style, { width:s+'px', height:s+'px', left:(cx-s/2)+'px', top:(cy-s/2)+'px' });
+      document.body.appendChild(ring);
+      setTimeout(() => ring.remove(), 700);
+    }, i * 130);
+  }
+  toast('📣 Honk bomb fired at 6 cars');
+  const ts = new Date().toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+  setTimeout(() => { msgs.push({from:'You', text:'📣 fired a honk bomb', out:true, ts}); renderMsgs(); }, 250);
+}
+
+// ── TOAST ──
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+</script>
+</body>
+</html>
