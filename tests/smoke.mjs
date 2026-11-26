@@ -4,6 +4,7 @@
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
+import fs from 'node:fs';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PW || 'playwright');
 
@@ -31,6 +32,9 @@ await page.waitForTimeout(300);
 check('a message is shown as text, not run as HTML', (await page.evaluate(() => window.__pwned)) === undefined);
 check('the bubble shows the exact text typed', (await page.evaluate(() => [...document.querySelectorAll('.msg.out .bubble')].pop().textContent)) === payload);
 check('no page errors', errors.length === 0);
+
+const manifest = JSON.parse(fs.readFileSync('web/manifest.json', 'utf8'));
+for (const ic of manifest.icons) check(`manifest icon ${ic.src} exists`, fs.existsSync(path.join('web', ic.src)));
 
 await browser.close();
 console.log(failed ? `${failed} failed` : 'all passed');
