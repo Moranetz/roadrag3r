@@ -450,7 +450,7 @@ function drawRadar() {
     ctx.beginPath(); ctx.arc(cx, cy, R * f, 0, Math.PI*2);
     ctx.strokeStyle = `rgba(255,255,255,${0.04 + i*0.02})`; ctx.lineWidth = 1; ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.13)'; ctx.font = '10px system-ui';
-    ctx.fillText(['33m','66m','100m'][i], cx + R*f + 4, cy - 4);
+    ctx.fillText(['0.2mi','0.4mi','0.6mi'][i], cx + R*f + 4, cy - 4); // R = 0.6 mi, the scale cars are placed on
   });
 
   // crosshairs
@@ -523,17 +523,26 @@ function buildNearby() {
 }
 
 // ── CHAT ──
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  n.className = cls; n.textContent = text;
+  return n;
+}
+
+// Whole words only: "hello", "class" and "shell" are not curses.
+const CURSE_RE = new RegExp('\\b(' + CURSES.join('|') + ')\\b', 'i');
+function hasCurse(txt) { return CURSE_RE.test(txt); }
+
 function renderMsgs() {
   const box = document.getElementById('msgs');
   box.innerHTML = '';
   msgs.forEach(m => {
     const wrap = document.createElement('div');
     wrap.className = 'msg ' + (m.out ? 'out' : 'in');
-    wrap.innerHTML = `
-      ${!m.out ? `<div class="sender">${m.from}</div>` : ''}
-      <div class="bubble">${m.text}</div>
-      <div class="ts">${m.ts}</div>
-    `;
+    // Built with textContent so a message is always shown as text, never parsed as HTML.
+    if (!m.out) wrap.appendChild(el('div', 'sender', m.from));
+    wrap.appendChild(el('div', 'bubble', m.text));
+    wrap.appendChild(el('div', 'ts', m.ts));
     box.appendChild(wrap);
   });
   box.scrollTop = box.scrollHeight;
@@ -543,12 +552,12 @@ function send() {
   const inp = document.getElementById('inp');
   const txt = inp.value.trim();
   if (!txt) return;
-  const hasCurse = CURSES.some(w => txt.toLowerCase().includes(w));
+  const cursed = hasCurse(txt);
   const ts = new Date().toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
   msgs.push({ from:'You', text:txt, out:true, ts });
   inp.value = '';
   renderMsgs();
-  if (hasCurse) setTimeout(() => toast('💸 $1 to EV infrastructure. Worth it.'), 350);
+  if (cursed) setTimeout(() => toast('💸 $1 to EV infrastructure. Worth it.'), 350);
   if (Math.random() > 0.35) {
     const delay = 700 + Math.random() * 1100;
     setTimeout(() => {
