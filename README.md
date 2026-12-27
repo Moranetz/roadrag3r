@@ -1,16 +1,22 @@
 # Roadrag3r
 
-Proximity chat for EV drivers. Road rage with receipts.
+A fine you can show off has turned into a price.
+
+Roadrag3r imagines a chat between electric cars that happen to be near each other. Swear in the channel and you owe $1 toward charging stations. The app replies "Worth it" and counts the dollar in your June Rage Report, next to honk bombs fired and cars chatted with.
+
+The tax is supposed to make drivers think before they type. Put it on a scoreboard and it does something closer to the opposite, because the angriest driver has the best report and has also given the most to charity. If I built the full app, I'd have to choose between calming the road and making money from it.
+
+For now it's a single web page with six invented cars and canned replies. It doesn't know where you are and can't charge you. The one thing it's strict about is language: only whole words count, so "hello" and "class" are free.
 
 ![Roadrag3r icon](web/icon-192.png)
 
 ## What is in this repo
 
-A single-file web prototype in `web/`. It is one HTML file with no dependencies, written for phone and in-car browsers, and shows the intended experience with simulated data:
+A single-file web prototype in `web/`. It is one HTML file with no dependencies, written for phone and in-car browsers, with simulated data:
 
 - Radar: Six nearby EVs circle your position on a 0.6 mi radar. Tesla owners carry a verified mark.
 - Nearby: The same cars as a list, sorted by distance.
-- Channel: A shared chat for cars in range. Simulated drivers reply to some of your messages. A message containing a curse word triggers the curse tax notice ($1 to EV charging infrastructure in the planned version). Matching is by whole word, so "hello" and "class" are free.
+- Channel: A shared chat for cars in range. Simulated drivers reply to some of your messages. A message containing a curse word triggers the curse tax notice ($1 to EV charging infrastructure in the planned version).
 - Honk bomb: Sends a honk to every car in range.
 
 The cars, their positions and the replies are hardcoded. The prototype does not read GPS, talk to a server, or charge anything.
