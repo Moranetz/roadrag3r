@@ -1,7 +1,5 @@
 # Roadrag3r
 
-A fine you can show off has turned into a price.
-
 Roadrag3r imagines a chat between electric cars that happen to be near each other. Swear in the channel and you owe $1 toward charging stations. The app replies "Worth it" and counts the dollar in your June Rage Report, next to honk bombs fired and cars chatted with.
 
 The tax is supposed to make drivers think before they type. Put it on a scoreboard and it does something closer to the opposite, because the angriest driver has the best report and has also given the most to charity. If I built the full app, I'd have to choose between calming the road and making money from it.
