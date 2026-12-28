@@ -31,6 +31,13 @@ await page.evaluate(() => send());
 await page.waitForTimeout(300);
 check('a message is shown as text, not run as HTML', (await page.evaluate(() => window.__pwned)) === undefined);
 check('the bubble shows the exact text typed', (await page.evaluate(() => [...document.querySelectorAll('.msg.out .bubble')].pop().textContent)) === payload);
+const counts = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.report-row')].map(r => [r.firstChild.textContent, r.lastChild.textContent])));
+await page.evaluate(() => { Math.random = () => 0.5; });   // every message gets a reply, always from the same car
+for (const t of ['damn it', 'hello there', 'wtf']) { await page.fill('#inp', t); await page.evaluate(() => send()); }
+await page.evaluate(() => honkBomb({ currentTarget: document.body }));
+await page.waitForTimeout(1500);
+const got = await counts();
+check(`the report counts what happened: ${JSON.stringify(got)}`, got['Curses sent'] === '2' && got['Donated to EV infrastructure'] === '$2' && got['Honk bombs fired'] === '1' && got['Cars chatted'] === '1');
 check('no page errors', errors.length === 0);
 
 const manifest = JSON.parse(fs.readFileSync('web/manifest.json', 'utf8'));

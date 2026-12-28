@@ -304,7 +304,7 @@
 
   <div class="hdr">
     <div class="hdr-title" id="htitle">Radar</div>
-    <div class="range-pill"><b id="range-val">100m</b> range</div>
+    <div class="range-pill"><b id="range-val">0.6 mi</b> range</div>
   </div>
 
   <div class="content">
@@ -350,16 +350,16 @@
           </div>
         </div>
         <div class="stats">
-          <div class="stat"><div class="stat-n">14</div><div class="stat-l">Chats</div></div>
-          <div class="stat"><div class="stat-n">3</div><div class="stat-l">Curses</div></div>
-          <div class="stat"><div class="stat-n">$3</div><div class="stat-l">Donated</div></div>
+          <div class="stat"><div class="stat-n" data-n="cars">0</div><div class="stat-l">Chats</div></div>
+          <div class="stat"><div class="stat-n" data-n="curses">0</div><div class="stat-l">Curses</div></div>
+          <div class="stat"><div class="stat-n" data-n="owed">$0</div><div class="stat-l">Donated</div></div>
         </div>
         <div class="p-card">
           <div class="report-title">June Rage Report</div>
-          <div class="report-row"><span>Honk bombs fired</span><span class="v">7</span></div>
-          <div class="report-row"><span>Curses sent</span><span class="v">3</span></div>
-          <div class="report-row"><span>Cars chatted</span><span class="v">14</span></div>
-          <div class="report-row"><span>Donated to EV infrastructure</span><span class="v">$3.00</span></div>
+          <div class="report-row"><span>Honk bombs fired</span><span class="v" data-n="honks">0</span></div>
+          <div class="report-row"><span>Curses sent</span><span class="v" data-n="curses">0</span></div>
+          <div class="report-row"><span>Cars chatted</span><span class="v" data-n="cars">0</span></div>
+          <div class="report-row"><span>Donated to EV infrastructure</span><span class="v" data-n="owed">$0</span></div>
         </div>
       </div>
     </div>
@@ -548,6 +548,14 @@ function renderMsgs() {
   box.scrollTop = box.scrollHeight;
 }
 
+// ── RAGE REPORT ──
+let curses = 0, honks = 0;
+const chatted = new Set();
+function report() {
+  const n = { curses, honks, cars: chatted.size, owed: '$' + curses };
+  document.querySelectorAll('[data-n]').forEach(el => { el.textContent = n[el.dataset.n]; });
+}
+
 function send() {
   const inp = document.getElementById('inp');
   const txt = inp.value.trim();
@@ -557,11 +565,13 @@ function send() {
   msgs.push({ from:'You', text:txt, out:true, ts });
   inp.value = '';
   renderMsgs();
+  if (cursed) { curses++; report(); }
   if (cursed) setTimeout(() => toast('💸 $1 to EV infrastructure. Worth it.'), 350);
   if (Math.random() > 0.35) {
     const delay = 700 + Math.random() * 1100;
     setTimeout(() => {
       const c = CARS[Math.floor(Math.random() * CARS.length)];
+      chatted.add(c.id); report();
       msgs.push({ from:c.name, text:REPLIES[Math.floor(Math.random()*REPLIES.length)], out:false,
         ts: new Date().toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}) });
       renderMsgs();
@@ -571,6 +581,7 @@ function send() {
 
 // ── HONK ──
 function honkBomb(e) {
+  honks++; report();
   const r = e.currentTarget.getBoundingClientRect();
   const cx = r.left + r.width/2, cy = r.top + r.height/2;
   for (let i = 0; i < 3; i++) {
