@@ -1,12 +1,12 @@
 # Roadrag3r
 
+<img src="docs/worth-it.jpg" width="440" alt="A jar of gold coins labelled WORTH IT. A small blue electric car sits on the lid, charging from the jar.">
+
 Roadrag3r imagines a chat between electric cars that happen to be near each other. Swear in the channel and you owe $1 toward charging stations. The app replies "Worth it" and counts the dollar in your June Rage Report, next to honk bombs fired and cars chatted with.
 
 The tax is supposed to make drivers think before they type. Put it on a scoreboard and it does something closer to the opposite, because the angriest driver has the best report and has also given the most to charity. If I built the full app, I'd have to choose between calming the road and making money from it.
 
 For now it's a single web page with six invented cars and canned replies. It doesn't know where you are and can't charge you. The one thing it's strict about is language: only whole words count, so "hello" and "class" are free.
-
-![Roadrag3r icon](web/icon-192.png)
 
 ## What is in this repo
 
