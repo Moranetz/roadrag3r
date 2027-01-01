@@ -14,30 +14,30 @@ const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 await page.goto(page_url);
-await page.evaluate(() => launch());
 
 let failed = 0;
 const check = (name, ok) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`); if (!ok) failed++; };
 
 if (!process.env.SKIP_CURSE) for (const [txt, want] of [['hello there', false], ['nice class', false], ['shell game', false],
-                            ['damn it', true], ['WTF was that', true]]) {
+                            ['damn it', true], ['WTF was that', true], ['are you fucking kidding', true]]) {
   check(`curse tax: "${txt}" -> ${want}`, (await page.evaluate(t => hasCurse(t), txt)) === want);
 }
 
-await page.click("[onclick^=\"tab('chat'\"]");
+const say = async t => { await page.fill('#inp', t); await page.press('#inp', 'Enter'); };
 const payload = '<img src=x onerror="window.__pwned=1">';
-await page.fill('#inp', payload);
-await page.evaluate(() => send());
+await say(payload);
 await page.waitForTimeout(300);
 check('a message is shown as text, not run as HTML', (await page.evaluate(() => window.__pwned)) === undefined);
-check('the bubble shows the exact text typed', (await page.evaluate(() => [...document.querySelectorAll('.msg.out .bubble')].pop().textContent)) === payload);
-const counts = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.report-row')].map(r => [r.firstChild.textContent, r.lastChild.textContent])));
-await page.evaluate(() => { Math.random = () => 0.5; });   // every message gets a reply, always from the same car
-for (const t of ['damn it', 'hello there', 'wtf']) { await page.fill('#inp', t); await page.evaluate(() => send()); }
-await page.evaluate(() => honkBomb({ currentTarget: document.body }));
+check('the bubble shows the exact text typed', (await page.evaluate(() => [...document.querySelectorAll('.msg.me p')].pop().textContent)) === payload);
+await page.evaluate(() => { chatted.clear(); Math.random = () => 0.5; });   // every message gets a reply, always from the same car
+for (const t of ['damn it', 'hello there', 'wtf <b>x</b>']) await say(t);
+await page.click('#honk');
 await page.waitForTimeout(1500);
-const got = await counts();
-check(`the report counts what happened: ${JSON.stringify(got)}`, got['Curses sent'] === '2' && got['Donated to EV infrastructure'] === '$2' && got['Honk bombs fired'] === '1' && got['Cars chatted'] === '1');
+check('a coin for each curse, none for anything else', (await page.locator('.coin').count()) === 2 && (await page.textContent('#owed')) === '$2');
+await page.click('#receipt-open');
+const got = await page.evaluate(() => [...document.querySelectorAll('#receipt .row')].map(r => r.textContent));
+check(`the receipt lists what happened: ${JSON.stringify(got)}`, JSON.stringify(got) === JSON.stringify(['“damn it”$1.00', '“wtf <b>x</b>”$1.00', '1 honk bombfree', 'Chatted with 1 carfree', 'You owe$2.00']));
+await page.click('#receipt-close');
 check('no page errors', errors.length === 0);
 
 const manifest = JSON.parse(fs.readFileSync('web/manifest.json', 'utf8'));
