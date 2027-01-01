@@ -25,11 +25,12 @@ if (!process.env.SKIP_CURSE) for (const [txt, want] of [['hello there', false], 
 
 const say = async t => { await page.fill('#inp', t); await page.press('#inp', 'Enter'); };
 const payload = '<img src=x onerror="window.__pwned=1">';
+await page.evaluate(() => { Math.random = () => 0; });   // no reply to this one: it would land later and count as another car
 await say(payload);
 await page.waitForTimeout(300);
 check('a message is shown as text, not run as HTML', (await page.evaluate(() => window.__pwned)) === undefined);
 check('the bubble shows the exact text typed', (await page.evaluate(() => [...document.querySelectorAll('.msg.me p')].pop().textContent)) === payload);
-await page.evaluate(() => { chatted.clear(); Math.random = () => 0.5; });   // every message gets a reply, always from the same car
+await page.evaluate(() => { Math.random = () => 0.5; });   // every message gets a reply, always from the same car
 for (const t of ['damn it', 'hello there', 'wtf <b>x</b>']) await say(t);
 await page.click('#honk');
 await page.waitForTimeout(1500);
